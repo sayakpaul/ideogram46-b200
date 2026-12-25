@@ -1,0 +1,14 @@
+torch==2.12.1
+torchvision==0.27.1
+diffusers @ https://github.com/huggingface/diffusers/archive/e4de37173a69081565cd9f93feb7861351122423.zip
+transformers==5.27.1
+huggingface-hub==2.8.0
+accelerate==1.12.0
+safetensors==0.8.0
+pillow==13.0.0
+numpy==2.2.6
+opencv-python-headless==5.1.0.95
+kernels==0.19.3
+nvidia-cutlass-dsl[cu13]==4.9.0
+apache-tvm-ffi==0.1.16
+cuda-bindings==13.5.1
