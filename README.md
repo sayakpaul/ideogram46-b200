@@ -144,4 +144,4 @@ We kept certain guiding principles in mind while doing this:
 
 Once we were satisfied with the results, we turned this into a reasonably
 generalizable skill that others can also use on Diffusers. Find the skill
-here: TODO.
+here: [sayakpaul/optimize-diffusers-skill](https://github.com/sayakpaul/optimize-diffusers-skill/).
