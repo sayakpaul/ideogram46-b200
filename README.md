@@ -129,6 +129,9 @@ hidden_states = torch.cat((text, image), dim=1)
 
 Neither delivered meaningful end-to-end gains.
 
+We deliberately didn't try any quantization experiments to keep the scope
+manageable. But users are encouraged to try them out.
+
 ## Skill
 
 This project started by conversating with Codex (Astra 6.3) with the simple instruction
