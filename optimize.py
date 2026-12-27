@@ -3,11 +3,10 @@
 from functools import lru_cache
 
 import torch
-from kernels import get_kernel
-from torch.nn import functional as F
-
 from diffusers import Ideogram46Pipeline
 from diffusers.models.transformers.transformer_ideogram4_6 import Ideogram46AttnProcessor, _rotate_half
+from kernels import get_kernel
+from torch.nn import functional as F
 
 
 @lru_cache
@@ -86,9 +85,13 @@ def decoder_group_norm(layer, hidden_states):
 
 def optimize_pipeline(pipe: Ideogram46Pipeline) -> Ideogram46Pipeline:
     """Apply once to a BF16 pipeline on CUDA. Compilation happens on the first call."""
-    get_fa4()
-    for block in pipe.transformer.layers:
-        block.attention.set_processor(Ideogram46FlashProcessor())
+    # The pinned FA4 kernel's 256-wide heads need more shared memory than SM120 provides.
+    if torch.cuda.get_device_capability()[0] == 12:
+        print("Using PyTorch SDPA on SM120 with compiled transformer blocks and decoder GroupNorm.")
+    else:
+        get_fa4()
+        for block in pipe.transformer.layers:
+            block.attention.set_processor(Ideogram46FlashProcessor())
 
     pipe.transformer.compile_repeated_blocks(
         fullgraph=True,

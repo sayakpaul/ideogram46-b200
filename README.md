@@ -68,7 +68,30 @@ These [four images](https://huggingface.co/datasets/sayakpaul/ideogram46-optims)
 
 All four spell “NORTH SEA” correctly. The stars, sails and waves differ slightly.
 
-## Run it
+## Run on Hugging Face Jobs
+
+We recommend **one H200** for the full recipe. The pinned FlashAttention-4 kernel supports Ideogram's 256-wide attention heads on Hopper. The benchmark numbers above come from a B200.
+
+With [uv](https://docs.astral.sh/uv/) installed, accept the [Ideogram 4.6 model terms](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) and sign in with access to the model, Jobs and writable Hub buckets. Run these commands from the repo folder.
+
+```bash
+uvx hf auth login
+uv run hf_job.py --dry-run --size 1024 1024
+uv run hf_job.py --size 1024 1024
+```
+
+The dry run previews the command locally. The last command starts a paid [HF Job](https://huggingface.co/docs/hub/jobs-overview) on an H200 with a 15-minute timeout. It streams logs and downloads the poster to `outputs/0.png`. The launcher passes `HF_TOKEN` as a secret and stages the code, references and outputs in a unique folder in your `jobs-artifacts` bucket. It prints the remote output path so you can retrieve the images if you disconnect.
+
+The launcher accepts the same options as `run.py`, including local reference images and benchmarking.
+
+```bash
+uv run hf_job.py --reference outputs/0.png --prompt "Make the sails green" --output-dir outputs/edit
+uv run hf_job.py --size 1024 1024 --benchmark --output-dir outputs/benchmark
+```
+
+For a lower hourly rate, pass `--flavor rtx-pro-6000`. This configuration uses PyTorch SDPA with compiled transformer blocks and decoder GroupNorm.
+
+## Run locally
 
 On Linux with a B200 and `uv` installed, run these commands from the repo folder.
 

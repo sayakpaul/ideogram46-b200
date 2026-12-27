@@ -5,12 +5,6 @@ import statistics
 import time
 from pathlib import Path
 
-import torch
-from PIL import Image
-
-from diffusers import Ideogram46Pipeline
-
-
 MODEL = "ideogram-ai/Ideogram-4.6-dev"
 REVISION = "3293483fef40536b15b2edbb9696ecb870432493"
 PROMPT = (
@@ -19,25 +13,36 @@ PROMPT = (
 )
 
 
-@torch.inference_mode()
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prompt", nargs="+", default=[PROMPT], help="One quoted string per prompt.")
+def file_arguments():
+    parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--reference", nargs="+", help="One image path per prompt. Use - for text only.")
+    parser.add_argument("--output-dir", type=Path, default=Path("outputs"))
+    return parser
+
+
+def parse_args(files, description=__doc__):
+    parser = argparse.ArgumentParser(description=description, parents=[files])
+    parser.add_argument("--prompt", nargs="+", default=[PROMPT], help="One quoted string per prompt.")
     parser.add_argument("--size", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"))
     parser.add_argument("--images-per-prompt", type=int, default=1)
     parser.add_argument("--guidance-scale", type=float, default=1.0)
     parser.add_argument("--negative-prompt", default="")
     parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--output-dir", type=Path, default=Path("outputs"))
     parser.add_argument("--eager", action="store_true", help="Use the original Diffusers pipeline.")
     parser.add_argument("--benchmark", action="store_true", help="Run five warmups and time ten full generations.")
     args = parser.parse_args()
+    if args.reference and len(args.reference) != len(args.prompt):
+        parser.error("Provide one --reference entry per prompt, using - for a prompt without an image.")
+    return args
+
+
+def generate(args):
+    import torch
+    from diffusers import Ideogram46Pipeline
+    from PIL import Image
 
     references = None
     if args.reference:
-        if len(args.reference) != len(args.prompt):
-            parser.error("Provide one --reference entry per prompt, using - for a prompt without an image.")
         references = []
         for path in args.reference:
             if path == "-":
@@ -90,11 +95,19 @@ def main():
         print(f"Saved {path}")
 
 
-if __name__ == "__main__":
+def main():
+    args = parse_args(file_arguments())
+    import torch
+
     torch.compiler.reset()
     with (
+        torch.inference_mode(),
         torch._inductor.utils.fresh_inductor_cache(),
         torch._dynamo.config.patch(error_on_recompile=True),
         torch.fx.experimental._config.patch(use_duck_shape=False),
     ):
-        main()
+        generate(args)
+
+
+if __name__ == "__main__":
+    main()
