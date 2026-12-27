@@ -2,6 +2,8 @@
 
 Simple optimizations for [Ideogram 4.6 dev](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) with PyTorch and Diffusers. At 1024×1024, the time to generate one image dropped from **1.90 to 1.03 seconds** after warmup. The recipe provides upto **2.5x latency speedup**, depending on the workload.
 
+Find the entire trace here: [sayakpaul/ideogram46-b200-traces](https://huggingface.co/datasets/sayakpaul/ideogram46-b200-traces).
+
 ## Results
 
 **Seconds per batch. Lower is better.** From left to right, we compiled the model’s repeated layers, tuned the image decoder and compiler settings, then added FlashAttention-4. Speedup compares the final setup with the original.
